@@ -1,0 +1,207 @@
+@import './fonts.css';
+@tailwind base;@tailwind components;@tailwind utilities;
+
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes signalPacket {
+      0% { transform: translateX(-100%); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(350%); opacity: 0; }
+    }
+    @keyframes wireDash {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .animate-signal-packet {
+      animation: signalPacket 1100ms linear infinite;
+    }
+    .animate-wire-dash {
+      stroke-dasharray: 6 6;
+      animation: wireDash 900ms linear infinite;
+    }
+    .animate-beacon {
+      animation: pulseBeacon 1000ms ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-signal-packet,
+      .animate-wire-dash,
+      .animate-beacon,
+      .animate-stage-in {
+        animation: none !important;
+      }
+    }
+
+    @keyframes stageSlideIn {
+      0% { opacity: 0; transform: translateX(-14px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .animate-stage-in {
+      animation: stageSlideIn 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    dialog::backdrop {
+      background: rgba(16, 14, 12, 0.72);
+    }
+
+    /* Factorio Industrial Textures & Tactile Steel Bevels */
+    .factorio-hazard-trim {
+      height: 4px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(217, 161, 30, 0.48) 0px,
+        rgba(217, 161, 30, 0.48) 6px,
+        rgba(20, 20, 20, 0.92) 6px,
+        rgba(20, 20, 20, 0.92) 12px
+      );
+    }
+    .factorio-blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px, 16px 16px, 64px 64px, 64px 64px;
+    }
+    html:not(.dark) .factorio-blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(to right, rgba(0, 0, 0, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.10) 1px, transparent 1px);
+    }
+    .factorio-plate {
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.12) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+    }
+    .factorio-panel {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    }
+    .factorio-btn {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    .stage-ticker-mask {
+      -webkit-mask-image: linear-gradient(to right, #000000 72%, transparent 100%);
+      mask-image: linear-gradient(to right, #000000 72%, transparent 100%);
+    }
+  
+#mine,#examples,#lib li{}
+#files li{@apply flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded cursor-pointer border border-transparent font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant;}
+#files li span{@apply flex-1 truncate;}
+#files li.on,#files li:hover{@apply bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface;}
+#files li.on{@apply border-light-outline-variant dark:border-dark-outline-variant factorio-panel;}
+#tabs button{@apply px-gutter-md py-gutter-sm border-r border-b-2 border-b-transparent border-light-outline-variant dark:border-dark-outline-variant font-code text-code-sm whitespace-pre text-light-on-surface-variant dark:text-dark-on-surface-variant;}
+#tabs button.on{@apply bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border-b-combinator-decider;}
+#ptabs button{@apply px-gutter-md py-gutter-sm border-b-2 border-transparent font-label text-label-lg whitespace-nowrap text-light-on-surface-variant dark:text-dark-on-surface-variant;}
+#ptabs button.on{@apply border-combinator-decider text-light-on-surface dark:text-dark-on-surface;}
+#stages li{@apply factorio-panel flex-none flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-telemetry text-telemetry-sm whitespace-nowrap;}
+#stages li::before{content:"";@apply w-2 h-2 rounded-full bg-signal-green;}
+#stages li.run{@apply border-signal-green animate-stage-in;}
+#stages li.run::before{@apply bg-transparent border-2 border-signal-green border-r-transparent w-3 h-3 animate-spin;}
+#bar{@apply w-24 h-1.5 rounded-full overflow-hidden appearance-none border-0 bg-light-surface-container-high dark:bg-dark-surface-container-high;}
+#bar::-webkit-progress-bar{background:transparent}#bar::-webkit-progress-value{@apply bg-signal-green;}
+#run:disabled{@apply opacity-65 pointer-events-none;}#run:disabled .material-symbols-outlined{@apply animate-spin;}
+#out{@apply font-code text-code-sm whitespace-pre-wrap break-words;overflow-x:hidden;overflow-wrap:anywhere}
+#out>article{flex:none}
+#split{@apply hidden lg:block w-1 cursor-col-resize bg-light-outline-variant dark:bg-dark-outline-variant;}
+.nobar aside{display:none}.hc{filter:contrast(1.3)}:focus-visible{outline:2px solid #D9A11E;outline-offset:1px}
+@media(max-width:1023px){#app-shell{height:auto}#editor{height:60vh;flex:none}#panel{width:100%!important}}
+@media(max-width:1023px){#app-shell header,#app-shell header>div,footer{flex-wrap:wrap}#app-shell>section,main,#workbench-split{min-width:0;max-width:100vw}main{flex-wrap:wrap}main>nav{flex-direction:row;width:100%}main>nav>.flex-1{flex:1}main>aside{width:100%;max-height:35vh}#workbench-split{flex:none;width:100%}}
+
+/* Native scrollbars are replaced everywhere by the overlay bars of scrollbars.js.
+   The tab strips and the pass chips scroll by wheel or touch with no bar at all. */
+:root{--thumb:#c4c4c4;--thumb-hover:#9a9a9a}:root.dark{--thumb:#4a4a4a;--thumb-hover:#6a6a6a}
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+.sb{position:fixed;z-index:40;touch-action:none;user-select:none}
+.sb-y{width:10px}.sb-x{height:10px}
+.sb>div{border-radius:9999px;background:var(--thumb);border:2px solid transparent;background-clip:padding-box;opacity:.8}
+.sb-y>div{width:10px}.sb-x>div{height:10px}
+.sb:hover>div,.sb.drag>div{background-color:var(--thumb-hover);border-width:1px;opacity:1}
+.monaco-editor .scrollbar .slider{border-radius:9999px;background:var(--thumb)!important;opacity:.8}
+.monaco-editor .scrollbar .slider:hover,.monaco-editor .scrollbar .slider.active{background:var(--thumb-hover)!important;opacity:1}
+dialog{overflow:hidden}
+
+/* Output tabs, editor tabs, build stages */
+#ptabs button{padding-left:10px;padding-right:10px}
+#ptabs button.alert{margin:3px 0;padding-top:5px;padding-bottom:5px;border:1px solid #D9433B;border-radius:6px}
+#ptabs button.alert.on{border-width:2px;padding:4px 9px}
+#copy:disabled,#dl:disabled{opacity:.45;cursor:default}
+.tab-x{display:inline-block;margin-left:8px;padding:0 4px;border-radius:4px;opacity:.65}
+.tab-x:hover{opacity:1;background:rgba(127,127,127,.22)}
+#pipeline.collapsed{padding-top:2px;padding-bottom:2px}
+#pipeline.collapsed #stages{visibility:hidden;height:0}
+
+/* Blueprint preview nodes */
+:root{--node:#fff;--node-edge:#8c98ab;--node-text:#1b2431;--node-on:#1a5fd0}
+:root.dark{--node:#282828;--node-edge:#101010;--node-text:#e5e5e5;--node-on:#e5e5e5}
+
+/* Light theme: flat white surfaces, one amber accent, no dark bevels */
+html:not(.dark){color-scheme:light}
+html.dark{color-scheme:dark}
+html:not(.dark) .factorio-plate{background:#fff;box-shadow:none}
+html:not(.dark) .factorio-panel,html:not(.dark) #stages li,html:not(.dark) #files li.on{box-shadow:0 1px 2px rgba(27,36,49,.07)}
+html:not(.dark) .factorio-btn{box-shadow:0 1px 2px rgba(27,36,49,.14)}
+html:not(.dark) header button:not(#run):not(#stop),html:not(.dark) #copy,html:not(.dark) #dl,html:not(.dark) #stages li{background-color:#fff}
+html:not(.dark) header button:not(#run):not(#stop):hover{background-color:#eef1f6}
+html:not(.dark) #run{background:#1a7f37;border-color:#1a7f37;color:#fff}
+html:not(.dark) #run:hover{background:#166d2f}
+html:not(.dark) #run .material-symbols-outlined{color:#fff}
+html:not(.dark) .factorio-hazard-trim{height:2px;border:0;background:#e3a82b}
+html:not(.dark) dialog::backdrop{background:rgba(27,36,49,.4)}
+html:not(.dark){--thumb:#c6cdd9;--thumb-hover:#9aa4b5}
+.material-symbols-outlined{flex:none}
+#files .grid button{padding-left:4px;padding-right:4px}
+/* Narrow screens: outrank the utility classes so the rail and drawer stack */
+@media(max-width:1023px){#app-shell main>nav{flex-direction:row;width:100%}#app-shell main>aside{width:100%;max-height:35vh}}
+
+/* Rendered Markdown */
+.md{white-space:normal;overflow-wrap:anywhere}
+.md>*+*{margin-top:.6em}
+.md h3{font-weight:700;font-size:1.15em;margin-top:1.1em}.md h4,.md h5{font-weight:700;margin-top:1em}
+.md ul{list-style:disc;padding-left:1.3em}.md ol{list-style:decimal;padding-left:1.3em}
+.md code{font-family:'JetBrains Mono',monospace;font-size:.92em}
+.md pre{@apply p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest;overflow:auto;max-height:40vh;white-space:pre;overflow-wrap:normal}
+.md .table{overflow-x:auto}.md table{width:100%;border-collapse:collapse}
+.md th,.md td{@apply border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs;text-align:left;vertical-align:top}
+.md a{text-decoration:underline}
+/* The cheat sheet: fixed columns that wrap, so it never scrolls sideways. */
+/* the site's prebuilt utility `.table` would shrink the wrapper to its text */
+#lessons-cheat .table{display:block;width:100%}
+#lessons-cheat table{table-layout:fixed}
+#lessons-cheat th:first-child{width:42%}
+#lessons-cheat code{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Settings, docs list, notices */
+#opts fieldset+fieldset{@apply pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant}
+.setting{display:flex;flex-direction:column;gap:4px}
+.setting-help,.setting details,.setting-note{@apply text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant}
+.setting summary{cursor:pointer;text-decoration:underline}
+.setting details>.md{padding-top:6px}
+.setting-note{display:none;font-style:italic}
+.setting.off>div:first-child{opacity:.45}.setting.off .setting-note{display:block}
+.doc-link{@apply flex flex-col text-left p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high}
+.doc-link span{@apply text-body-sm opacity-70}
+#notice{@apply px-gutter-lg py-gutter-sm text-body-sm border-b border-light-outline-variant dark:border-dark-outline-variant;border-left:3px solid #D9A11E}
+.heavy{@apply flex flex-col gap-gutter-md m-auto max-w-md p-gutter-xl rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-body text-body-md;white-space:normal}
+.heavy button{@apply px-gutter-lg py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg}
+.heavy button.primary{border-color:#2EA043}
+
+/* Narrow screens: the output scrolls inside the panel instead of stretching the page */
+@media(max-width:1023px){#panel{height:85vh}}

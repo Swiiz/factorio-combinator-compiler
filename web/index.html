@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{app.title}}</title>
+<meta name="description" content="{{app.description}}">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23282828'/%3E%3Crect x='3' y='3' width='10' height='3' fill='%23D9A11E'/%3E%3Ccircle cx='5' cy='11' r='1.8' fill='%23D9433B'/%3E%3Ccircle cx='11' cy='11' r='1.8' fill='%232EA043'/%3E%3C/svg%3E">
+<script>try { const l = JSON.parse(localStorage.getItem('fcc.light')); document.documentElement.classList.toggle('dark', !(l ?? matchMedia('(prefers-color-scheme: light)').matches)); } catch {}</script>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script type="module" src="app.js"></script></head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div id="app-shell" class="h-screen flex flex-col bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- TOP COMMAND DECK -->
+    <header class="factorio-plate sticky top-0 z-30 flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-gutter-md">
+        <!-- Brand Wordmark -->
+        <div class="flex flex-col gap-gutter-xs pr-gutter-md border-r border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-headline text-headline-md leading-none text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">{{app.name}}</span>
+            <span class="font-telemetry text-telemetry-sm px-gutter-xs py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant factorio-panel tabular-nums" id="ver" data-design-text-token="telemetry-sm"></span>
+          </div>
+          <span class="font-telemetry text-telemetry-sm leading-none text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="telemetry-sm">{{app.tagline}}</span>
+        </div>
+
+        <!-- Primary Build Controls -->
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-with-icon -->
+          <button id="run" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" title="{{run.title}}" class="factorio-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface border border-signal-green font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high dark:hover:bg-dark-surface-bright active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-green disabled:opacity-65 disabled:pointer-events-none">
+            <span id="btn-compile-icon" class="material-symbols-outlined text-[16px] text-signal-green" aria-hidden="true">play_arrow</span>
+            <span id="btn-compile-label" data-design-text-token="label-lg">{{run.label}}</span>
+          </button>
+
+          <!-- COMPONENT: button-destructive -->
+          <button id="stop" hidden data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="factorio-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-signal-red text-on-signal-red font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-error dark:focus-visible:outline-dark-error">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">stop</span>
+            <span data-design-text-token="label-lg">{{stop.label}}</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button id="bp" hidden data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="factorio-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-outline dark:focus-visible:outline-dark-outline">
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-lg">{{copybp.label}}</span>
+          </button>
+
+          <button id="learn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="factorio-panel inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-outline dark:focus-visible:outline-dark-outline">
+            <span class="material-symbols-outlined text-[16px] text-combinator-decider" aria-hidden="true">school</span>
+            <span data-design-text-token="label-lg">{{learn.label}}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="share" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="factorio-panel inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-outline dark:focus-visible:outline-dark-outline">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
+          <span data-design-text-token="label-lg">{{share.label}}</span>
+        </button>
+
+        <button id="palette" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" title="{{palette.title}}" class="factorio-panel inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-outline dark:focus-visible:outline-dark-outline">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">terminal</span>
+          <span data-design-text-token="label-lg">{{palette.label}}</span>
+        </button>
+
+        <button id="theme" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="{{theme.label}}" title="{{theme.title}}" class="factorio-panel inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-outline dark:focus-visible:outline-dark-outline">
+          <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+        </button>
+      </div>
+    </header>
+    <div class="factorio-hazard-trim w-full border-b border-light-outline-variant dark:border-dark-outline-variant" aria-hidden="true"></div>
+
+    <!-- ANIMATED SLIDING BUILD STAGES STRIP -->
+    <section id="pipeline" aria-label="{{stages.pipeline}}" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
+          <button id="stages-toggle" type="button" aria-controls="stages" class="inline-flex items-center gap-gutter-xs font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant flex-none"><span id="stages-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>{{stages.label}}</button>
+          <ol id="stages" class="stage-ticker-mask flex items-center gap-gutter-sm overflow-x-auto min-w-0 flex-1 pr-gutter-xl" aria-label="{{stages.list}}"></ol>
+        </div>
+
+        <!-- Live Telemetry Summary -->
+        <div class="flex items-center gap-gutter-md flex-none">
+          <span id="stagetime" class="font-telemetry text-telemetry-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="telemetry-sm"></span>
+          <progress id="bar" max="1" value="0" aria-label="{{stages.progress}}"></progress>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN WORKBENCH: 3-ZONE SIDE-BY-SIDE SPLIT LAB -->
+    <main class="flex-1 flex min-h-0">
+
+      <!-- 1. LEFT ACTIVITY RAIL -->
+      <nav aria-label="{{rail.label}}" class="w-12 flex-none flex flex-col items-center py-gutter-sm gap-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant">
+        <button id="nav-files" data-view="files" type="button" aria-label="{{rail.files}}" title="{{drawer.files}}" class="nav-rail-btn w-9 h-9 rounded flex items-center justify-center bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant factorio-panel transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_code</span>
+        </button>
+        <button id="nav-opts" data-view="opts" type="button" aria-label="{{rail.settings}}" title="{{drawer.settings}}" class="nav-rail-btn w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </button>
+        <button id="nav-docs" data-view="docs" type="button" aria-label="{{rail.docs}}" title="{{drawer.docs}}" class="nav-rail-btn w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+        </button>
+        <div class="flex-1"></div>
+        <button id="collapse" type="button" aria-label="{{drawer.collapse}}" title="{{drawer.toggle}}" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span id="sidebar-collapse-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">left_panel_close</span>
+        </button>
+      </nav>
+
+      <!-- 2. COLLAPSIBLE DRAWER: FILES & SETTINGS -->
+      <aside id="sidebar-drawer" data-scroll class="w-60 flex-none flex flex-col bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant overflow-y-auto">
+        <div class="sticky top-0 z-10 flex items-center justify-between px-gutter-md py-gutter-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <span id="drawer-title" class="font-label text-label-lg">{{drawer.files}}</span>
+          <button id="btn-hide-drawer" type="button" aria-label="{{drawer.hide}}" title="{{drawer.hide}}" class="w-7 h-7 rounded flex items-center justify-center hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">left_panel_close</span></button>
+        </div>
+
+        <!-- FILES PANEL -->
+        <section id="files" class="flex flex-col gap-gutter-md p-gutter-md">
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button id="new" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-sm">{{files.new}}</span>
+            </button>
+            <button id="open" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload</span>
+              <span data-design-text-token="label-sm">{{files.upload}}</span>
+            </button>
+            <button id="save" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-sm">{{files.save}}</span>
+            </button>
+            <input id="upload" type="file" accept=".c,.asm,.txt" multiple hidden>
+          </div>
+
+          <!-- My Files -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-xs" data-design-text-token="label-sm">{{files.mine}}</h2>
+            <ul id="mine" class="flex flex-col gap-gutter-xs"></ul>
+          </div>
+
+          <!-- Examples -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-xs" data-design-text-token="label-sm">{{files.examples}}</h2>
+            <ul id="examples" class="flex flex-col gap-gutter-xs"></ul>
+          </div>
+
+          <!-- Library -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-xs" data-design-text-token="label-sm">{{files.library}}</h2>
+            <ul id="lib" class="flex flex-col gap-gutter-xs"></ul>
+          </div>
+        </section>
+
+        <!-- SETTINGS PANEL: built from docs/ide/settings -->
+        <form id="opts" hidden class="flex flex-col gap-gutter-md p-gutter-md"></form>
+
+        <!-- DOCS PANEL: built from docs/ide/pages -->
+        <section id="docs" hidden class="flex flex-col gap-gutter-xs p-gutter-md"></section>
+      </aside>
+
+      <!-- 3. SPLIT WORKBENCH: CODE EDITOR + COMBINATOR INSPECTOR -->
+      <div id="workbench-split" class="flex-1 flex flex-col lg:flex-row min-w-0 min-h-0">
+
+        <!-- CENTER CODE EDITOR (6 cols on desktop) -->
+        <section aria-label="{{editor.label}}" class="flex-1 min-h-0 flex flex-col min-w-0 border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+          <!-- Editor File Tabs -->
+          <div id="tabs" class="flex items-center overflow-x-auto bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant"></div>
+
+          <div id="editor" class="flex-1 min-h-[360px]" tabindex="-1" role="region" aria-label="{{editor.region}}"></div>
+        </section>
+
+        <!-- RIGHT COMBINATOR INSPECTOR (6 cols on desktop) -->
+        <div id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="{{split.label}}"></div>
+        <section id="panel" aria-label="{{panel.label}}" class="lg:w-1/2 flex-none min-h-0 flex flex-col min-w-0 bg-light-surface-container dark:bg-dark-surface-container">
+          <!-- Inspector Header + Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm">
+            <!-- COMPONENT: tabs-horizontal -->
+            <div id="ptabs" role="tablist" aria-label="{{panel.tabs}}" class="flex items-center overflow-x-auto gap-gutter-xs"></div>
+
+            <div class="flex items-center gap-gutter-xs py-gutter-xs flex-none ml-auto">
+              <button id="copy" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                <span data-design-text-token="label-sm">{{panel.copy}}</span>
+              </button>
+              <button id="dl" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">download</span>
+                <span data-design-text-token="label-sm">{{panel.download}}</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="notice" role="note" hidden></div>
+
+          <!-- Inspector Body -->
+          <div id="out" data-scroll tabindex="0" role="tabpanel" class="flex-1 flex flex-col min-h-[360px] overflow-y-auto p-gutter-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest"></div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- STATUS FOOTER -->
+    <footer class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <span id="status-led" class="w-2 h-2 rounded-full bg-signal-green animate-beacon"></span>
+        <span id="status" role="status" class="font-telemetry text-telemetry-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="telemetry-sm">{{status.loading}}</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg">
+        <span id="pos" class="font-telemetry text-telemetry-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="telemetry-sm"></span>
+        <span id="compiler-ver" class="font-telemetry text-telemetry-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="telemetry-sm">{{app.target}}</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- START HERE / LESSONS MODAL -->
+  <!-- COMPONENT: modal-standard -->
+  <dialog id="modal-lessons" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-lessons-title" class="m-auto w-[96vw] max-w-5xl rounded-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant p-0">
+    <header class="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 id="modal-lessons-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">{{lessons.heading}}</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">{{lessons.intro}}</p>
+      </div>
+      <button id="btn-close-lessons" type="button" aria-label="{{lessons.close}}" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div data-scroll class="p-gutter-lg flex flex-col gap-gutter-lg max-h-[60vh] overflow-y-auto">
+      <div id="lessons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm"></div>
+
+      <div class="flex flex-col gap-gutter-lg pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex flex-col gap-gutter-sm min-w-0">
+          <h3 class="font-title text-title-md">{{lessons.paste}}</h3>
+          <div id="lessons-factorio" class="md"></div>
+        </div>
+        <div class="flex flex-col gap-gutter-sm min-w-0">
+          <h3 class="font-title text-title-md">{{lessons.cheat}}</h3>
+          <div id="lessons-cheat" class="md"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <button id="btn-close-lessons-footer" type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">
+        <span data-design-text-token="label-lg">{{lessons.close}}</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- COMMAND PALETTE MODAL -->
+  <dialog id="modal-commands" aria-labelledby="modal-commands-title" class="m-auto w-[92vw] max-w-lg rounded-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant p-0">
+    <header class="flex items-center justify-between gap-gutter-sm px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <h2 id="modal-commands-title" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">{{palette.heading}}</h2>
+      <button id="btn-close-commands" type="button" aria-label="{{palette.close}}" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div id="commands-list" data-scroll class="p-gutter-sm flex flex-col gap-gutter-xs max-h-[70vh] overflow-y-auto"></div>
+  </dialog>
+
+  <!-- DOCUMENTATION PAGE MODAL -->
+  <dialog id="modal-page" aria-labelledby="modal-page-title" class="m-auto w-[92vw] max-w-2xl rounded-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant p-0">
+    <header class="flex items-center justify-between gap-gutter-sm px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <h2 id="modal-page-title" class="font-headline text-headline-md"></h2>
+      <button id="btn-close-page" type="button" aria-label="{{page.close}}" class="inline-flex items-center justify-center w-8 h-8 rounded hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div id="page-body" data-scroll tabindex="0" class="md p-gutter-lg max-h-[70vh] overflow-y-auto"></div>
+  </dialog>
+
+  </body></html>

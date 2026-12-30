@@ -1,0 +1,31 @@
+[package]
+name = "fcc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Factorio Combinator Compiler: compiles C/assembly into Factorio 2.1 combinator blueprints"
+
+[dependencies]
+varisat = { version = "0.2", optional = true }
+flate2 = "1"
+base64 = "0.23"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# `std::time::Instant` is not implemented on wasm32-unknown-unknown; the
+# `web-time` shim backs it with `performance.now()` there.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-time = "1"
+
+[features]
+default = []
+# SAT equivalence checker (`miter`): the test suite's oracle. Not part of the
+# compiler, so the CLI and the web build leave it out.
+verify = ["dep:varisat"]
+# IDE / visualization tooling: blueprint analysis, signal-flow graphs,
+# pass timelines. Gated so the CLI and other consumers don't carry dead code.
+visuals = []
+
+# the integration tests need the checker
+[dev-dependencies]
+fcc = { path = ".", features = ["verify"] }

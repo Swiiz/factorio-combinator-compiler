@@ -1,0 +1,23 @@
+# Rust
+/target/
+*.rs.bak
+
+# Web IDE build output
+/dist/
+__pycache__/
+
+# IDE output
+*.map
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log

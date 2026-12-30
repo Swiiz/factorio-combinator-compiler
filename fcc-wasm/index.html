@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FCC - Factorio Combinator Compiler</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a1a; color: #e0e0e0; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  .toolbar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #2a2a2a; border-bottom: 1px solid #3a3a35; }
+  .toolbar select, .editor-toolbar input { background: #333; color: #e0e0e0; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; font-family: inherit; min-width: 120px; }
+  .toolbar select:focus, .editor-toolbar input:focus { border-color: #007acc; outline: none; }
+  .toolbar button { background: #007acc; color: #fff; border: none; border-radius: 4px; padding: 8px 16px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .toolbar button:hover { background: #0066cc; }
+  .toolbar button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .editor-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; background: #1a1a1a; }
+  .editor-container textarea.code {
+    flex: 1; width: 100%; font-family: 'Consolas', 'Menlo', 'Monaco', 'Courier New', monospace; font-size: 13px; line-height: 1.5; background: transparent; color: #d4d4d4; border: none; outline: none; resize: none; padding: 12px 8px 12px 48px; white-space: pre; spellcheck: false;
+  }
+  .editor-container textarea.code:focus { outline: 2px solid #007acc; outline-offset: -2px; }
+  .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #888; font-size: 14px; }
+  .error { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #f48771; font-size: 14px; text-align: center; padding: 20px; }
+  .status-bar { height: 24px; background: #2a2a2a; color: #888; font-size: 11px; display: flex; align-items: center; padding: 0 12px; border-top: 1px solid #333; flex-shrink: 0; }
+  .status-bar .spacer { flex: 1; }
+  .status-bar .section { display: flex; align-items: center; gap: 10px; padding: 0 8px; border-right: 1px solid #3a3a35; }
+  .status-chip { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-left: 8px; }
+  .status-chip.ok { background: #1e4d3e; color: #4ec9b0; }
+  .status-chip.err { background: #4d1e1e; color: #f48771; }
+</style>
+</head>
+<body>
+  <div id="app">
+    <div class="toolbar">
+      <div class="opt"><label>Lang</label><select id="optLang"><option value="c">C</option><option value="asm">Assembly</option></select></div>
+      <div class="opt"><label>Lanes</label><input type="number" id="optLanes" value="1" min="1" max="32"></div>
+      <div class="opt"><label>Mode</label><select id="optMode"><option value="fast">Fast</option><option value="safe">Safe</option></select></div>
+      <div class="opt"><label><input type="checkbox" id="optPack" checked> Pack signals</label></div>
+      <div class="opt"><label><input type="checkbox" id="optQualities"> Quality variants</label></div>
+      <div class="opt"><label><input type="checkbox" id="optMatching" checked> Maximum matching</label></div>
+      <div class="opt"><label>Budget</label><input type="number" id="optBudget" value="0" min="0"></div>
+      <div class="opt"><label><input type="checkbox" id="optSingle"> Single-combinator</label></div>
+      <div class="opt"><label><input type="checkbox" id="optRomRuntime"> ROM runtime</label></div>
+      <div class="opt"><label><input type="checkbox" id="optVerbose"> Verbose</label></div>
+      <div class="spacer"></div>
+      <button id="btnCompile">Compile</button>
+    </div>
+    <div class="editor-container">
+      <textarea class="code" id="editor" spellcheck="false" placeholder="Type C or Factorio assembly source here..."></textarea>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="section" id="statusMain"><span id="statusText">Ready</span></div>
+    <div class="spacer"></div>
+    <div class="section" id="statusResult"></div>
+  </div>
+
+  <script type="module">
+    import { compile_wasm, fcc_examples, fcc_stdlib, fcc_version } from './fcc.js';
+
+    let currentFile = null;
+    let examples = {};
+    let compiled = null;
+    let editor = document.getElementById('editor');
+    let compileInProgress = false;
+
+    async function init() {
+      try {
+        const ver = await fcc_version();
+        document.title = `FCC v${ver} - Factorio Combinator Compiler`;
+      } catch(e) {
+        console.error('Failed to load compiler version:', e);
+        document.getElementById('statusText').textContent = 'Wasm load failed: ' + (e && e.message ? e.message : String(e));
+        document.getElementById('statusText').className = 'err';
+        return;
+      }
+
+      try {
+        examples = await fcc_examples();
+      } catch(e) {
+        console.error('Failed to load examples:', e);
+        document.getElementById('statusText').textContent = 'Examples load failed: ' + (e && e.message ? e.message : String(e));
+        document.getElementById('statusText').className = 'err';
+        return;
+      }
+
+      setStatus('Ready');
+    }
+
+    async function compile() {
+      if (compileInProgress) return;
+      const src = editor.value.trim();
+      if (!src) {
+        setStatus('Enter source code', 'warn');
+        return;
+      }
+
+      const opts = {
+        lang: document.getElementById('optLang').value,
+        lanes: parseInt(document.getElementById('optLanes').value || '1', 10),
+        mode: document.getElementById('optMode').value,
+        pack: document.getElementById('optPack').checked,
+        qualities: document.getElementById('optQualities').checked,
+        matching: document.getElementById('optMatching').checked,
+        budget: parseInt(document.getElementById('optBudget').value || '0', 10),
+        single: document.getElementById('optSingle').checked,
+        rom_runtime: document.getElementById('optRomRuntime').checked,
+        verbose: document.getElementById('optVerbose').checked,
+      };
+
+      compileInProgress = true;
+      document.getElementById('btnCompile').disabled = true;
+      document.getElementById('btnCompile').textContent = 'Compiling\u2026';
+      document.getElementById('btnCompile').style.opacity = '0.6';
+
+      let t0 = performance.now();
+      try {
+        const res = await compile_wasm(src, opts);
+        let dt = (performance.now() - t0).toFixed(0);
+
+        if (res.ok) {
+          compiled = res;
+          setStatus(`Compiled in ${dt} ms`, 'ok');
+          document.getElementById('btnCompile').textContent = `Done \u00b7 ${dt} ms`;
+          document.getElementById('btnCompile').className = 'status-chip ok';
+          resultInfo(res);
+        } else {
+          setStatus('FAILED: ' + res.error, 'err');
+          document.getElementById('btnCompile').textContent = 'Failed';
+          document.getElementById('btnCompile').className = 'status-chip err';
+        }
+      } catch(e) {
+        setStatus('FAILED: ' + (e && e.message ? e.message : String(e)), 'err');
+        document.getElementById('btnCompile').textContent = 'Error';
+        document.getElementById('btnCompile').className = 'status-chip err';
+      } finally {
+        compileInProgress = false;
+        document.getElementById('btnCompile').disabled = false;
+        document.getElementById('btnCompile').textContent = 'Compile';
+        document.getElementById('btnCompile').style.opacity = '1';
+      }
+    }
+
+    function setStatus(msg, kind) {
+      const el = document.getElementById('statusText');
+      el.textContent = msg;
+      el.className = kind || '';
+    }
+
+    function resultInfo(res) {
+      const el = document.getElementById('statusResult');
+      el.innerHTML = '';
+      const chip = document.createElement('span');
+      chip.className = 'status-chip ok';
+      chip.textContent = `${res.combinators} deciders \u00b7 ${res.bundles} bundles \u00b7 ${res.signals} signals`;
+      el.appendChild(chip);
+    }
+
+    function escapeHtml(s) {
+      if (s === undefined || s === null) return '';
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    init();
+  </script>
+</body>
+</html>

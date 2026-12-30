@@ -1,0 +1,15 @@
+[package]
+name = "fcc-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI for the Factorio Combinator Compiler: compiles C/assembly into Factorio 2.1 combinator blueprints"
+
+[[bin]]
+name = "fci"
+path = "src/main.rs"
+
+[dependencies]
+fcc = { path = "../fcc" }
+clap = { version = "4", features = ["derive"] }
+indicatif = "0.17"

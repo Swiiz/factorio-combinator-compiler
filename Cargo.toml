@@ -1,0 +1,16 @@
+[workspace]
+members = ["fcc", "fcc-cli", "fcc-wasm"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+debug = false
+opt-level = 2
+
+# The compiler is search-heavy: unoptimised test builds take far too long.
+[profile.test]
+opt-level = 2
