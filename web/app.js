@@ -184,7 +184,7 @@ function show(name = panel) {
 function boot() {
   worker?.terminate();
   ready = false;
-  worker = new Worker('worker.js', { type: 'module' });
+  worker = new Worker('./pkg/worker.js', { type: 'module' });
   worker.onerror = () => finish(t('status.loadfail.hint'));
   worker.onmessage = ({ data }) => {
     if (data.type === 'ready') {

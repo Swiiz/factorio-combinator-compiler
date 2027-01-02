@@ -112,6 +112,10 @@ def examples():
             continue
         name = path.relative_to(EXAMPLES).as_posix()
         source = read(path)
+        # colour screens have no program counter, so there is no second backend
+        # to compare against; skip them in the online IDE like the tests do
+        if "#colorscreen" in source:
+            continue
         first = re.match(r"\s*(?://|;)\s*(.*)", source)
         out[name] = {"source": source, "description": described.get(name) or (first[1] if first else "")}
     if not out:

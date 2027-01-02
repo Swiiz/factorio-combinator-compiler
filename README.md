@@ -147,7 +147,7 @@ The first six repeat until the program stops changing; the rest run once. Every 
 
 ### Verification
 
-The compiler's own exact combinator-network simulator (`fcc::sim`) checks every compiled blueprint before it is returned. The test suite compiles all 14 examples in both backends and confirms the fast interpreter and exact network agree.
+The compiler's own exact combinator-network simulator (`fcc::sim`) checks every compiled blueprint before it is returned. The test suite compiles all 15 examples in both backends and confirms the fast interpreter and exact network agree.
 
 ## Build and test
 

@@ -37,9 +37,9 @@ def build():
     shutil.rmtree(DIST, ignore_errors=True)
     content()
     wasm = ROOT / "target" / TARGET / "release" / "fcc_wasm.wasm"
-    run("wasm-bindgen", str(wasm), "--target", "web", "--out-dir", str(DIST), "--out-name", "fcc")
+    run("wasm-bindgen", str(wasm), "--target", "web", "--out-dir", str(DIST / "pkg"), "--out-name", "fcc_bg")
     # Copy custom loader (uses fetch + WebAssembly.instantiate instead of ESM import of .wasm)
-    shutil.copy2(ROOT / "fcc-wasm" / "fcc.js", DIST / "fcc.js")
+    shutil.copy2(ROOT / "fcc-wasm" / "fcc.js", DIST / "pkg" / "fcc.js")
     # Copy the HTML entry point that imports ./fcc.js
     shutil.copy2(ROOT / "fcc-wasm" / "index.html", DIST / "index.html")
     shutil.copy2(ROOT / "fcc-wasm" / "404.html", DIST / "404.html")
